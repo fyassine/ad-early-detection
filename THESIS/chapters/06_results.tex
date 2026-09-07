@@ -44,8 +44,7 @@ maximising F1 on out-of-fold predictions and reused unchanged on the test set, a
 \paragraph{Resolvability.} At the in-domain test size of $n=64$ and the external size of $n=60$, the empirical standard error of the \ac{AUC} is $\text{SE} \approx 0.04\text{--}0.045$, giving a 95\% confidence interval half-width ($1.96 \times \text{SE}$) of approximately $0.08\text{--}0.09$. Consequently, \ac{AUC} differences below approximately $0.08$ fall entirely inside the random sampling noise margin and cannot be resolved with bootstrap confidence intervals. On the four-fold larger out-of-fold pool ($n=248$), where sample error scales with $1/\sqrt{N}$, the standard error and confidence interval width are halved to approximately $0.04$, as derived in \autoref{sec:protocol}. Every keep-or-drop verdict reported below is therefore a screening heuristic at four seeds, stating whether an effect is detectable at this sample size, never a significance test and never a claim that an undetected effect is absent.
 
 \paragraph{Seed identity.} Every seed-level statistic in this chapter is computed against
-the seed named in its experiment identifier. \autoref{ch:app-reproducibility} records a
-metadata defect affecting a subset of the underlying run artefacts.
+the seed named in its experiment identifier rather than the seed field per training configuration, which is mis-recorded for runs completed before 22 August 2026.
 
 \section{RQ1: Does Longitudinal Modelling Add Information Beyond Static Representations?}\label{sec:rq1}
 
@@ -114,7 +113,7 @@ more visits are easier to classify than the full pool, which is the sequence-len
 the SENS configuration was designed to probe. However, training exclusively on these 140 subjects
 yields 0.7412 (a difference of $-0.030$). The performance penalty from smaller training data
 exceeds the gain from longer visit histories. As a result, SENS and the full-cohort baseline
-are not directly comparable due to differences in sample size, subject inclusion, and fold splits.
+are not directly comparable due to differences in sample size, subject inclusion, and fold splits (\autoref{fig:rq1-sequence-length}).
 
 \begin{figure}[htbp]
   \centering
@@ -245,7 +244,7 @@ a correlation at or above 0.90 is labelled excellent and below 0.60 is labelled 
 (0.32 to 0.34) but is not evidence of a better connectivity reconstruction, since a sparse
 binary adjacency is an easier target for a decoder that predicts the majority class for most
 entries; it is reported here only because it is the target the \ac{VGAE} decoder head used
-in \autoref{sec:instrumentation}'s pretraining actually optimises.
+in \autoref{sec:instrumentation}'s pretraining actually optimises (\autoref{fig:rq2-fidelity-distributions}).
 
 \begin{figure}[htbp]
   \centering
@@ -385,7 +384,7 @@ S5 vs.\ S1 & $-0.0046 \pm 0.0067$ ($-0.68$) & $-0.0158 \pm 0.0101$ ($-1.56$) &
 \end{tabularx}
 \end{table}
 
-No variant improves on S1; the reasoning for each configuration is recorded in \autoref{tab:rq3-verdicts}, so S1 is the configuration carried forward.
+No variant improves on S1; the reasoning for each configuration is recorded in \autoref{tab:rq3-verdicts}, so S1 is the configuration carried forward (\autoref{fig:rq3-ablation-forest}).
 
 \begin{figure}[htbp]
   \centering
@@ -492,7 +491,7 @@ Selected temporal-first configuration & 0.7488 & 0.7318 & $-0.0170$ \\
 \end{table}
 
 Truncation moves the two architecture families in opposite directions: the spatial-first
-models gain from truncation while the temporal-first configuration loses performance. Within this ablation sequence, the temporal-first advantage over spatial-first is observed only in the long-trajectory regime, and the spatial-first advantage is observed only in the regime truncated to the window a competing published architecture requires; a comparison that discards the additional visits the temporal-first design exists to exploit is reported here as a secondary comparison, and the primary evidence on the flip in pooling order remains the untruncated comparison. We report threshold-free evaluation across the full operating range in \autoref{fig:rq4-roc-pr}, comparing the multi-seed \ac{ROC} and \ac{PR} curves with their empirical standard deviation envelopes.
+models gain from truncation while the temporal-first configuration loses performance (\autoref{fig:rq3-truncation-slope}). Within this ablation sequence, the temporal-first advantage over spatial-first is observed only in the long-trajectory regime, and the spatial-first advantage is observed only in the regime truncated to the window a competing published architecture requires; a comparison that discards the additional visits the temporal-first design exists to exploit is reported here as a secondary comparison, and the primary evidence on the flip in pooling order remains the untruncated comparison. We report threshold-free evaluation across the full operating range in \autoref{fig:rq4-roc-pr}, comparing the multi-seed \ac{ROC} and \ac{PR} curves with their empirical standard deviation envelopes.
 
 \begin{figure}[htbp]
   \centering
@@ -555,7 +554,7 @@ widest for the two spatial-first baselines: S0b scores near chance on \ac{ADNI} 
 and strongly on \ac{DELCODE} (0.9178), so its pooled number of 0.7186 in
 \autoref{tab:rq3-scorecard} averages two markedly different regimes rather than describing
 either one. This asymmetry is the reason per-cohort columns are reported for every configuration in
-this chapter's headline tables rather than the pooled column alone.
+this chapter's headline tables rather than the pooled column alone (\autoref{fig:rq4-percohort-dumbbell}).
 
 \begin{figure}[htbp]
   \centering

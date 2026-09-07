@@ -205,8 +205,7 @@ constant $b$ with zero gradient; the second term is positive with a negative gra
 respect to $\operatorname{KL}_d$, which pushes the divergence back toward the floor rather
 than allowing the dimension to remain collapsed. A plain clamp alternative sets the loss to
 $b$ below the floor with zero gradient and therefore cannot pull a collapsed dimension
-back into use; a softplus relaxation is also implemented and its behaviour is described in
-\autoref{ch:app-implementation}. The anti-collapse hyperparameters are as follows: free-bits floor 1.23 and 1.44, $\beta$ weighting 0.00111 and 0.0005,
+back into use; a softplus relaxation is also implemented as an alternative. The anti-collapse hyperparameters are as follows: free-bits floor 1.23 and 1.44, $\beta$ weighting 0.00111 and 0.0005,
 warmup over 41 and 43 epochs, optional feature-loss weight 2.93 and 0.5 for the two
 final configurations.
 
@@ -738,7 +737,7 @@ SENS, W3 configurations & yes & no & no \\
 \end{table}
 
 \paragraph{Resolvability statement.}
-At the in-domain test size of $n = 64$ and the external size of $n = 60$, the empirical standard error of the \ac{AUC} is $\text{SE} \approx 0.04\text{--}0.045$, producing a 95\% confidence interval half-width ($1.96 \times \text{SE}$) of approximately $0.08\text{--}0.09$. Consequently, \ac{AUC} differences below approximately $0.08$ fall entirely within the sampling noise margin and are not resolvable with bootstrap confidence intervals. Because sample error scales with $1/\sqrt{N}$, the four-fold larger out-of-fold pool ($n = 248$) cuts the standard error and confidence interval width in half, establishing a resolvable floor of approximately $0.04$. Every keep-or-drop verdict is therefore a screening heuristic at four seeds, stating whether an effect is detectable at this sample size, never a significance test and never a claim that an undetected effect is absent. The per-configuration settings and run identifiers are tabulated in \autoref{ch:app-reproducibility}.
+At the in-domain test size of $n = 64$ and the external size of $n = 60$, the empirical standard error of the \ac{AUC} is $\text{SE} \approx 0.04\text{--}0.045$, producing a 95\% confidence interval half-width ($1.96 \times \text{SE}$) of approximately $0.08\text{--}0.09$. Consequently, \ac{AUC} differences below approximately $0.08$ fall entirely within the sampling noise margin and are not resolvable with bootstrap confidence intervals. Because sample error scales with $1/\sqrt{N}$, the four-fold larger out-of-fold pool ($n = 248$) cuts the standard error and confidence interval width in half, establishing a resolvable floor of approximately $0.04$. Every keep-or-drop verdict is therefore a screening heuristic at four seeds, stating whether an effect is detectable at this sample size, never a significance test and never a claim that an undetected effect is absent.
 
 \section{Interpretability and Robustness Instrumentation}\label{sec:instrumentation}
 
@@ -844,8 +843,7 @@ because these are normalised scalar conditioning inputs. This method tests wheth
 decision is driven by the graph representation or by demographic covariates.
 
 The sweep applies noise levels 0, 5, 10, 20 and 30\% with ten independent trials per
-(subject, method, level) combination. The edge-perturbation deduplication fix and the
-tests pinning it are described in \autoref{ch:app-implementation}.
+(subject, method, level) combination.
 
 \paragraph{Cohort stability rate.}
 The reported robustness metric is the fraction of perturbation trials in which a subject's

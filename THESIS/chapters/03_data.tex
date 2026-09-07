@@ -4,7 +4,7 @@
 
 \section{The DELCODE Cohort and the Conversion Label}\label{sec:delcode}
 
-\ac{DELCODE} is the primary cohort of this thesis. Its subject pool, visit structure and
+\ac{DELCODE} \parencite{jessen2018delcode} is the primary cohort of this thesis. Its subject pool, visit structure and
 conversion label were built as part of the pre-existing project infrastructure this thesis
 consumes; this section describes that cohort and label as they enter the downstream
 classifiers, states the resulting cohort composition, and states explicitly what the
@@ -112,7 +112,8 @@ disproportionately stable \ac{MCI}, so the number of pre-conversion visits avail
 subject remains weakly dependent on that subject's label even after this exclusion. This is
 why the stricter fixed-length truncation setting exists: without it, a sequence model
 retains residual access to a subject's visit count as a side channel correlated with the
-label it is asked to predict, alongside whatever signal the visits' content carries.
+label it is asked to predict, alongside whatever signal the visits' content carries (\autoref{fig:longitudinal-sampling}).
+\autoref{fig:cohort-design} shows the class balance of the resulting fixed-length window cohort used for the matched-window comparisons.
 
 \begin{figure}[htbp]
   \centering
@@ -191,7 +192,7 @@ properties of the cohort.
 
 \section{External Cohorts: ADNI and OASIS-3}\label{sec:external-cohorts}
 
-As part of the broader project, \ac{ADNI} and \ac{OASIS} were included as additional
+As part of the broader project, \ac{ADNI} \parencite{jack2008adni} and \ac{OASIS} \parencite{lamontagne2019oasis3} were included as additional
 cohorts for cross-cohort validation. During the thesis, these datasets were processed and
 integrated into the existing analysis framework. This section describes the acquisition
 heterogeneity of both cohorts relative to \ac{DELCODE}, the diagnostic-label conventions

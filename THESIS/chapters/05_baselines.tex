@@ -54,10 +54,9 @@ Brain-TokenGT \parencite{dong2023braintokengt} tokenises each visit's connectivi
 into a sequence of node and edge tokens and applies cross-visit self-attention over the
 resulting sequence, with a recurrent core that evolves the graph-convolution weights from
 one visit to the next. This section characterises that recurrent core as released and under
-the configuration used to obtain a trainable baseline in this thesis; the four other
-respects in which the released implementation departs from the published architecture are
-enumerated in \autoref{ch:app-implementation} together with the numeric settings of the
-configuration adopted here.
+the configuration used to obtain a trainable baseline in this thesis; the released
+implementation departs from the published architecture in further respects beyond the
+recurrent core characterised below.
 
 The model definition evaluated in this thesis is the authors' released implementation,
 carried over without changing the computation it performs. Two changes were necessary to
@@ -80,8 +79,7 @@ optimiser, so they remain at their random initialisation throughout training. Un
 configuration the decision rule collapses to predicting conversion for every test subject,
 which is an uninformative classifier rather than a trained one. A second configuration
 registers the recurrent weights with the optimiser and trains them end to end, combined
-with the other changes to the released implementation described in
-\autoref{ch:app-implementation}; under it, training produces non-finite scores inside the
+with other changes to the released implementation; under it, training produces non-finite scores inside the
 model's pooling layer and terminates within approximately ten epochs. A third configuration
 retains those same changes and additionally applies a reduced learning rate and an added
 weight-decay term to the recurrent parameters specifically; under it, training completes
@@ -125,7 +123,7 @@ so raises an error inside operations that are part of the authors' released impl
 and would require rewriting them, which falls outside the scope of reproducing a published
 architecture as released. The same pattern of held-out spread appears when the comparator
 is evaluated on the pooled protocol described in \autoref{sec:pooled-protocol}, so the
-scatter observed under the \ac{DELCODE}-only protocol is not specific to that cohort.
+scatter observed under the \ac{DELCODE}-only protocol is not specific to that cohort (\autoref{fig:btgt-reproducibility-audit}).
 
 \begin{figure}[htbp]
   \centering
