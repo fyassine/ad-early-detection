@@ -47,6 +47,8 @@ yaml files, etc. — is project code and **must** be included in searches.
 - `.claude/rules/credentials.md` — read before touching HPC/external-service auth (env var names, hosts)
 - `.claude/rules/checkpoints.md` — read before touching model checkpoint save/load
 - `.claude/rules/notebooks.md` — read before writing/editing notebooks
+- `.claude/rules/plots-presentation.md` — read before touching anything in
+  `DOCS/plots_final_presentation/` (replaces `plots.md` there — TUM template typography/colour)
 
 ## Tests and commands
 

@@ -32,3 +32,4 @@ is project code and **must** be included in all searches and file discovery.
 ## Agent-Specific Guidelines
 
 - **Gemini / Antigravity CLI**: Refer to `.agents/rules/gemini.md` for the SSH remote execution environment context and mandatory planning artifact storage/path reporting protocol.
+- **Presentation figures**: Refer to `.agents/rules/plots-presentation.md` before touching anything in `DOCS/plots_final_presentation/` — it replaces `.agents/rules/plots.md` for that folder (TUM template typography/colour instead of the journal-figure convention).

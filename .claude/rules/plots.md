@@ -1,5 +1,10 @@
 # Publication-Ready Figures in Python — Style Guide & Journal Audit Checklist
 
+> **Not applicable to `DOCS/plots_final_presentation/`** — that folder follows
+> [`plots-presentation.md`](file:///mnt/e/fyassine/ad-early-detection/.claude/rules/plots-presentation.md)
+> instead (TUM `template.potx` typography/colour, not the Courier New/Okabe-Ito convention
+> below). Part 8 (Anti-Occlusion Rules) is the one section that still applies there.
+>
 > Applies when creating, modifying, or auditing plots and figure generation scripts for `THESIS/` (and repository-wide publications).
 >
 > **Visual Reference**: Follow the style example illustrated in [`DOCS/figures_style/image.png`](file:///mnt/e/fyassine/ad-early-detection/DOCS/figures_style/image.png).
