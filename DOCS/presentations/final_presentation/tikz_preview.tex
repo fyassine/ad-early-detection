@@ -1,0 +1,53 @@
+% Standalone light-theme preview wrapper for THESIS/figures/*.tex TikZ diagrams.
+% Mirrors THESIS/settings.tex's package order, TUM colour definitions and the
+% \bg/\fg light/dark theme switch used inside the figures themselves, without
+% touching THESIS/ (per DOCS/plots_tkiz/fc_pipeline_diagram/README.md's approach).
+% Which figure to render is selected by \FIGNAME, passed via -jobname or \def.
+%
+% Usage: tectonic -o build -Z shell-escape=false \
+%          "\def\FIGNAME{fig_spatial_vs_temporal_schematic}\input{tikz_preview.tex}"
+% (see render_tikz.py, which drives this non-interactively per figure)
+
+\documentclass[border=4pt]{standalone}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[sc]{mathpazo}
+\usepackage{graphicx}
+\graphicspath{{../../../THESIS/figures/}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=newest}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[printonlyused]{acronym}
+\usepackage{ifthen}
+
+% Light theme only — the deck is printed on a white background.
+\newcommand{\bg}{white}
+\newcommand{\fg}{black}
+
+\definecolor{TUMBlue}{HTML}{0065BD}
+\definecolor{TUMSecondaryBlue}{HTML}{005293}
+\definecolor{TUMSecondaryBlue2}{HTML}{003359}
+\definecolor{TUMBlack}{HTML}{000000}
+\definecolor{TUMWhite}{HTML}{FFFFFF}
+\definecolor{TUMDarkGray}{HTML}{333333}
+\definecolor{TUMGray}{HTML}{808080}
+\definecolor{TUMLightGray}{HTML}{CCCCC6}
+\definecolor{TUMAccentGray}{HTML}{DAD7CB}
+\definecolor{TUMAccentOrange}{HTML}{E37222}
+\definecolor{TUMAccentGreen}{HTML}{A2AD00}
+\definecolor{TUMAccentLightBlue}{HTML}{98C6EA}
+\definecolor{TUMAccentBlue}{HTML}{64A0C8}
+
+\pgfplotsset{
+  cycle list={TUMBlue\\TUMAccentOrange\\TUMAccentGreen\\TUMSecondaryBlue2\\TUMDarkGray\\},
+}
+
+\begin{document}
+\input{../../../THESIS/figures/\FIGNAME.tex}
+\end{document}
