@@ -5,7 +5,7 @@
 **Predicting MCI → Alzheimer's conversion from repeated resting-state fMRI connectomes: a time-conditioned graph-embedding LSTM reaches 0.88 held-out AUC (4 seeds), versus 0.62 for the published Brain-TokenGT baseline, with a reproducible experiment framework and a survival-analysis extension.**
 
 <p align="center">
-  <img src="DOCS/readme-assets/bold_timeseries_demo.gif" alt="Raw EPI slice and regional BOLD fluctuation at the posterior cingulate cortex (ADNI3 rs-fMRI)" width="800">
+  <img src="DOCS/readme-assets/bold_timeseries_demo_animated.gif" alt="Raw EPI slice and regional BOLD fluctuation at the posterior cingulate cortex (ADNI3 rs-fMRI)" width="800">
 </p>
 
 <p align="center"><sub>Input signal: regional BOLD fluctuations (0.01–0.1 Hz) at a default-mode-network hub. A dashboard demo GIF is still TODO.</sub></p>
