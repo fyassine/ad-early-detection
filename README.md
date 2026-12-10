@@ -1,161 +1,112 @@
-Research codebase for Alzheimer's disease early detection using longitudinal brain graphs (DELCODE cohort).
+# Early Detection of Alzheimer's Disease from Longitudinal Brain Graphs
 
-## Outline
+> 📘 Looking for setup, environment and per-module developer docs? See the **[Technical README](TECHNICAL_README.md)**.
 
-**Active — write new code here:**
+**Predicting MCI → Alzheimer's conversion from repeated resting-state fMRI connectomes: a time-conditioned graph-embedding LSTM reaches 0.88 held-out AUC (4 seeds), versus 0.62 for the published Brain-TokenGT baseline, with a reproducible experiment framework and a survival-analysis extension.**
 
-| Directory | Purpose |
+<p align="center">
+  <img src="DOCS/results/figures/fig2_roc_and_pr_curves.png" alt="ROC and precision-recall curves: GELSTM vs Brain-TokenGT on held-out subjects" width="900">
+</p>
+
+<!-- TODO (biggest win): replace/add a short GIF of the DASHBOARD (cohort browser + GELSTM inference), or the disease-axis latent steering figure. -->
+
+![python](https://img.shields.io/badge/python-3.10-blue) ![pytorch](https://img.shields.io/badge/PyTorch-2.10-red) ![license](https://img.shields.io/badge/license-TODO-lightgrey)
+
+## Why this matters
+
+Mild cognitive impairment (MCI) is the clinical decision point: some patients convert to Alzheimer's dementia, others stay stable. This project asks whether **how a patient's brain network changes across visits** predicts conversion, using resting-state fMRI from the DELCODE cohort (with ADNI and OASIS-3 for cross-cohort transfer).
+
+## Key results
+
+Held-out test subjects, same split and preprocessing for both models:
+
+| Model | Test AUC | Trainable params | Notes |
+|---|---|---|---|
+| **GELSTM** (frozen GAAE embeddings → time-conditioned LSTM) | **0.878 ± 0.026** (4 seeds) | ~521 k | This work's spatial-first model |
+| Brain-TokenGT (published spatiotemporal graph transformer) | 0.616 ± 0.098 (18 runs) | ~604 k | Stabilised re-implementation |
+| Chance | 0.50 | | Test prevalence 0.44 |
+
+Architecture finding (**TFGN**, temporal-first graph network): modelling each of the 200 regions' own trajectory *before* pooling, with a 68,417-parameter node-shared LSTM, beats the matched spatial-first baseline by **+0.186 pooled out-of-fold AUC at 14× fewer parameters**, and the pretrained variant by +0.030 AUC at 7.6× fewer trainable parameters.
+
+<p align="center">
+  <img src="DOCS/results/figures/fig5_param_efficiency_frontier.png" alt="AUC vs model size" width="800">
+</p>
+
+> **Read these numbers with care.** Cohorts are small (133 subjects in cross-validation), keep-or-drop decisions are screening heuristics at four seeds rather than significance tests, and the cross-cohort transfer result is the main negative finding (see [Limitations](#limitations-and-future-work)).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Resting-state fMRI<br/>per visit] --> B[Preprocessing<br/>200-region connectome]
+    B --> C[GAAE<br/>graph autoencoder<br/>64-d embedding / visit]
+    C --> D[GELSTM<br/>time-conditioned LSTM<br/>conversion classifier]
+    C --> E[PROGNOSER<br/>Cox / RSF / DeepSurv<br/>time-to-conversion]
+    B --> F[TFGN<br/>per-region LSTM, then pool]
+    D --> G[DASHBOARD<br/>FastAPI + Vite]
+    D --> H[Latent analysis<br/>disease axis, steering, Fisher ratio]
+```
+
+| Module | What it does |
 |---|---|
-| [`CLASSIFIER/`](CLASSIFIER/README.md) | Graph classifiers (GAAE, GEC, GELSTM, VGAE, GEP). Reproducibility framework (seeding, configs, splits, checkpoints) lives here. |
-| [`PROGNOSER/`](PROGNOSER/README.md) | Survival analysis (Cox, RSF, LSTM-Surv, Kaplan-Meier). Consumes GAAE embeddings to predict time-to-conversion. |
-| [`DASHBOARD/`](DASHBOARD/README.md) | FastAPI backend + Vite frontend for cohort browsing and GELSTM inference. |
-| `DATA/DELCODE/src/processing/` | Preprocessing pipeline — atlas/subcortex extraction, run-all orchestration. |
+| [`CLASSIFIER/`](CLASSIFIER/README.md) | Graph classifiers (GAAE, GEC, GELSTM, VGAE, GEP) and the reproducibility framework: seeding, configs, splits, checkpoints, experiment registry |
+| [`PROGNOSER/`](PROGNOSER/README.md) | Survival analysis (Kaplan-Meier, Cox, RSF, DeepSurv, LSTM-Surv) on GAAE embeddings, restricted to each subject's at-risk window to avoid look-ahead bias |
+| [`DASHBOARD/`](DASHBOARD/README.md) | FastAPI backend + Vite frontend for cohort browsing and GELSTM inference |
+| `DATA/DELCODE/src/processing/` | Preprocessing pipeline (atlas/subcortex extraction) |
+| [`THESIS/`](THESIS/) | LaTeX thesis sources |
+| `ABI/`, `DCI/` | Legacy notebook baselines (read-only) |
 
-**Legacy — read-only:**
-
-| Directory | Purpose |
-|---|---|
-| `ABI/` | Artifact-based indices, notebooks only. |
-| `DCI/` | Disconnectivity index, notebooks only. |
-
-**Other:**
-
-| Directory | Purpose |
-|---|---|
-| `DOCS/` | Design notes, pipeline write-ups, codebase analysis docs. |
-
-Do not pattern-match against legacy code when writing new code.
-
-## Environment
-
-Single project-root `.venv` (Python 3.10.12) used by `CLASSIFIER/`, `PROGNOSER/`, and DASHBOARD's model-inference path:
-
-```
-torch 2.10.0+cu128
-torch_geometric 2.7.0
-numpy 1.26.4
-pandas 2.2.0
-scikit-learn 1.7.2
-```
+## Quickstart
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt          # if present, else see subpackage requirements below
-
-# Subpackage extras (install on top of the root venv — do not duplicate torch/PyG)
-pip install -r PROGNOSER/requirements.txt           # lifelines, scikit-survival, joblib
-pip install -r DASHBOARD/requirements.txt            # fastapi, uvicorn, pandas, scipy, networkx, umap-learn
-pip install -r CLASSIFIER/requirements-explain.txt   # captum, nilearn (EXPLAIN notebook only)
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+pip install -r PROGNOSER/requirements.txt          # lifelines, scikit-survival
+pytest CLASSIFIER/tests/ PROGNOSER/tests/          # unit tests (no data needed)
+python CLASSIFIER/run_experiment.py --dry-run --id gelstm-trajectory-whole-brain   # preview a run
 ```
 
-Do not pin different torch/PyG versions in subpackage requirements, and don't assume CUDA is available in test code (`torch.device("cuda" if torch.cuda.is_available() else "cpu")`).
+Training needs the DELCODE data, which is access-controlled and **not included**. Each run snapshots its code, config, git commit and RNG state, so any past result is reconstructable from its own directory. Full runner docs: [CLASSIFIER/EXPERIMENTS.md](CLASSIFIER/EXPERIMENTS.md), [PROGNOSER/EXPERIMENTS.md](PROGNOSER/EXPERIMENTS.md).
 
-## Tests
+Tested with: Python 3.10.12, torch 2.10.0, torch_geometric 2.7.0, numpy 1.26.4, pandas 2.2.0, scikit-learn 1.7.2.
 
-```bash
-pytest CLASSIFIER/tests/ PROGNOSER/tests/ DATA/DELCODE/src/splitting/tests/
-```
+## Design decisions and trade-offs
 
-## CLASSIFIER
+- **Embed-then-classify instead of anomaly detection.** The graph autoencoder (GAAE) failed as a direct classifier: within-cohort between-patient variation swamps the disease signal, so a reconstruction objective spends capacity on subject idiosyncrasy. That pivoted the project to frozen embeddings plus a small supervised head.
+- **Small heads, because the sample size is subjects, not scans.** One binary label per subject means 133 effective samples. The original GELSTM carried ~1,800 trainable parameters per subject, which motivated shrinking the head and adding a GRU variant.
+- **Temporal-first (TFGN) over spatial-first.** Published longitudinal classifiers pool each visit's graph to one vector before the temporal model sees it, discarding region identity. TFGN models each region's trajectory first.
+- **Time-conditioned gates.** The recurrent update is conditioned on the inter-visit interval, since follow-up spacing varies.
+- **Patient-level splits and an executable leakage audit.** Isolated test manifest, post-conversion visits excluded, thresholds derived from validation only. No implicit `threshold=0.5`; errors raise instead of silently falling back.
+- **Interpretability beyond saliency.** A linear *disease axis* in latent space gives each scan a scalar score; *latent steering* decodes the axis back to connectivity to check it is anatomically meaningful rather than classifier geometry.
+- **VGAE with a custom free-bits loss** (hard clamp plus quadratic shortfall): a plain clamp gives zero gradient below the floor, and a softplus relaxation collapsed the posterior. Headline result: negative.
 
-Graph autoencoders + classifiers for converter vs. non-converter prediction.
+## Limitations and future work
 
-```
-CLASSIFIER/
-  common/      seeding.py, splits.py, sanity.py, dataset.py
-  configs/     @dataclass hyperparameter bundles (GELSTMTrainConfig, GECTrainConfig, EvalConfig, ...)
-  model/       GAAE/ GEC/ GELSTM/ VGAE/ GEP/ utils/ — model families + train/eval modules
-  notebooks/   orchestration only — prefix-tagged (see below)
-  outputs/     all new run artifacts (gitignored)
-  checkpoints/ legacy artifacts (back-compat only — do not write new runs here)
-  tests/       pytest suite
-  experiments/ directory   registry of major runs
-```
+- **Cross-cohort transfer is weak.** Cohort identity is highly decodable from the embeddings, so the in-domain gains do not transfer cleanly to ADNI/OASIS-3. OASIS-3 is treated as a transfer test, not a validation of an identically defined target.
+- **Small test set and few seeds.** Confidence intervals are wide; verdicts are screening-level.
+- **DELCODE follow-up is more regular** than the irregular-sampling literature assumes, so the benefit of time conditioning is not isolated on a truly irregular cohort.
+- **Not a normative-reference model.** The project evaluates supervised conversion prediction; it does not claim individualised abnormality detection.
+- **Future work:** harmonised clinical targets across cohorts, deviation from a healthy reference population, time-to-event heads on TFGN, multimodal fusion, a parcellation ablation.
 
-Every notebook in `notebooks/` starts with exactly one prefix:
+## Role and context
 
-| Prefix | Meaning |
-|---|---|
-| `BASELINE_` | Baseline only (first visit, no follow-up) |
-| `LONGITUDINAL_` | Multi-visit / full-trajectory experiments |
-| `STATIC_` | Per-scan / cross-sectional |
-| `SANITY_` | Sanity checks and ablations |
-| `COMPARISON_` | Cross-model or cross-region aggregation of saved predictions (no training) |
-| `EXPLAIN_` | Explainability / diagnostics on a reloaded model (no training) |
+<!-- TODO: fill in -->
+Master's thesis, **<chair / lab>**, **<university>**, **<start>–<end>**. Built on a pre-existing lab framework for DELCODE preprocessing and the spatial-first GAAE/GELSTM stack. **My contributions:** TFGN architecture and implementation, ADNI/OASIS-3 processing and the pooled-cohort protocol, capacity analysis, VGAE variants, PROGNOSER survival pipeline, latent-space analyses (disease axis, steering, Fisher ratio), the experiment runner and leakage audit, and the dashboard.
 
-**Reproducibility contract** — every training notebook opens with:
-
-```python
-from CLASSIFIER.common.seeding import set_seed, make_rng, make_torch_generator, seed_worker
-SEED = 42
-set_seed(SEED)
-rng = make_rng(SEED)
-torch_gen = make_torch_generator(SEED)
-```
-
-Pass the RNG explicitly into anything that shuffles (`make_batches(..., rng=rng)`, `DataLoader(..., generator=torch_gen, worker_init_fn=seed_worker)`). All train/val/test partitioning goes through `common.splits.make_splits` so splits are consistent and reproducible across notebooks.
-
-**Checkpoints** are full-state (model + optimizer + scheduler + RNG state + config), loaded with `ckpt.get("model_state_dict", ckpt)` for back-compat with old weights-only files.
-
-Run an experiment via the registry rather than ad hoc notebook execution:
-
-```bash
-python run_experiment.py --id <experiment_id>     # CLASSIFIER/experiments/ directory entries
-python run_experiment.py --mode explain           # all EXPLAIN_ entries
-```
-
-W&B logging is on by default, routed through `common/tracking.py` (`wandb_run=` injected, not a hardcoded `wandb.init`).
-
-Full reference: [CLASSIFIER/README.md](CLASSIFIER/README.md) (notebook index, training entrypoints, checkpoint schema, import convention).
-
-## PROGNOSER
-
-Time-to-conversion (MCI → AD) survival analysis. Complements the binary CLASSIFIER by predicting *when* a subject converts, using the same longitudinal logic for converters and non-converters (restricted to each subject's at-risk window — no look-ahead bias).
+## Repository layout
 
 ```
-PROGNOSER/
-  common/   survival_table.py, longitudinal.py, embeddings.py, metrics.py, io.py
-  model/    SurvivalModel ABC + kaplan_meier, cox, cox_time_varying, rsf, lstm_surv, deepsurv
-  src/      build_subject_embeddings.py — CLI to compute + cache GAAE embeddings per strategy
-  notebooks/
-    KAPLAN_MEIER_BASELINE.ipynb
-    PROGNOSER_RUNNER.ipynb          # parameterized: combo × method × strategy
-    CROSS_NETWORK_COMPARISON.ipynb  # leaderboard heatmap
+CLASSIFIER/   models, configs, notebooks, experiment runner, tests
+PROGNOSER/    survival models, embedding cache CLI, tests
+DASHBOARD/    FastAPI + Vite app
+DATA/         preprocessing and split definitions (data not included)
+SHARED/       seeding, tracking, provenance, plotting
+THESIS/       LaTeX sources
+DOCS/         design notes, figures, meeting slides
+scripts/      GPU/host dispatch helpers
 ```
 
-Methods: `km`, `cox_clinical`, `cox_clinical_longitudinal`, `cox_embedding`, `cox_combined`, `cox_time_varying`, `rsf`, `deepsurv`, `lstm_surv`. Embedding strategies: `baseline`, `last`, `mean`, `slope`, `all_aggs`, `sequence`.
+## Citation and license
 
-```bash
-pip install -r PROGNOSER/requirements.txt
-python -m PROGNOSER.src.build_subject_embeddings --all --strategy all_aggs
-jupyter notebook PROGNOSER/notebooks/CROSS_NETWORK_COMPARISON.ipynb
-```
-
-Full reference: [PROGNOSER/README.md](PROGNOSER/README.md), [DOCS/prognosis_pipeline.md](DOCS/prognosis_pipeline.md).
-
-## DASHBOARD
-
-FastAPI backend + Vite frontend for cohort browsing and GELSTM inference, run over SSH tunnel (not `npm run dev` — that's port 5173, not what the tunnel forwards).
-
-```bash
-cd DASHBOARD/frontend && npm install && npm run build   # one-time / after JS/CSS edits
-
-# on the remote
-DASHBOARD/restart.sh --bg     # starts FastAPI on :8050 in the background
-
-# on your laptop
-ssh -L 8050:localhost:8050 wunderlich@138.245.113.6
-```
-
-Then open `http://localhost:8050`. Use the project-root `.venv` for the server (not `DASHBOARD/.venv`, which lacks torch/PyG). `restart.sh --rebuild` after frontend changes, `--clean-gelstm` after GELSTM code/checkpoint changes, `--full` for both.
-
-Full reference: [DASHBOARD/README.md](DASHBOARD/README.md) (API reference, GELSTM ensemble deployment, cache layout, troubleshooting).
-
-## Architecture rules
-
-- `CLASSIFIER/model/**` — pure logic. No I/O, no `wandb.init`, no path construction, no hardcoded hyperparameters.
-- `CLASSIFIER/configs/**` — `@dataclass` hyperparameter bundles.
-- `CLASSIFIER/notebooks/**` — orchestration only; training loops live in `model/`.
-- `CLASSIFIER/common/**` — shared utilities with no model-specific imports.
-- Errors fail loudly: prefer raising over silent fallbacks (e.g. no implicit `threshold=0.5` default — see `.claude/rules/errors.md`).
+<!-- TODO: add LICENSE file (MIT or Apache-2.0) and CITATION.cff after thesis submission. -->
+Data: DELCODE, ADNI and OASIS-3 are governed by their own data-use agreements and are not redistributed here.
