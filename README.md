@@ -5,10 +5,10 @@
 **Predicting MCI → Alzheimer's conversion from repeated resting-state fMRI connectomes: a time-conditioned graph-embedding LSTM reaches 0.88 held-out AUC (4 seeds), versus 0.62 for the published Brain-TokenGT baseline, with a reproducible experiment framework and a survival-analysis extension.**
 
 <p align="center">
-  <img src="DOCS/results/figures/fig2_roc_and_pr_curves.png" alt="ROC and precision-recall curves: GELSTM vs Brain-TokenGT on held-out subjects" width="900">
+  <img src="DOCS/readme-assets/bold_timeseries_demo.gif" alt="Raw EPI slice and regional BOLD fluctuation at the posterior cingulate cortex (ADNI3 rs-fMRI)" width="800">
 </p>
 
-<!-- TODO (biggest win): replace/add a short GIF of the DASHBOARD (cohort browser + GELSTM inference), or the disease-axis latent steering figure. -->
+<p align="center"><sub>Input signal: regional BOLD fluctuations (0.01–0.1 Hz) at a default-mode-network hub. A dashboard demo GIF is still TODO.</sub></p>
 
 ![python](https://img.shields.io/badge/python-3.10-blue) ![pytorch](https://img.shields.io/badge/PyTorch-2.10-red) ![license](https://img.shields.io/badge/license-TODO-lightgrey)
 
@@ -23,18 +23,26 @@ Held-out test subjects, same split and preprocessing for both models:
 | Model | Test AUC | Trainable params | Notes |
 |---|---|---|---|
 | **GELSTM** (frozen GAAE embeddings → time-conditioned LSTM) | **0.878 ± 0.026** (4 seeds) | ~521 k | This work's spatial-first model |
-| Brain-TokenGT (published spatiotemporal graph transformer) | 0.616 ± 0.098 (18 runs) | ~604 k | Stabilised re-implementation |
+| Brain-TokenGT (published spatiotemporal graph transformer) | 0.667 ± 0.101 | ~604 k | Stabilised re-implementation |
 | Chance | 0.50 | | Test prevalence 0.44 |
 
 Architecture finding (**TFGN**, temporal-first graph network): modelling each of the 200 regions' own trajectory *before* pooling, with a 68,417-parameter node-shared LSTM, beats the matched spatial-first baseline by **+0.186 pooled out-of-fold AUC at 14× fewer parameters**, and the pretrained variant by +0.030 AUC at 7.6× fewer trainable parameters.
 
 <p align="center">
-  <img src="DOCS/results/figures/fig5_param_efficiency_frontier.png" alt="AUC vs model size" width="800">
+  <img src="DOCS/readme-assets/param_efficiency_frontier.png" alt="AUC vs model size" width="800">
 </p>
 
 > **Read these numbers with care.** Cohorts are small (133 subjects in cross-validation), keep-or-drop decisions are screening heuristics at four seeds rather than significance tests, and the cross-cohort transfer result is the main negative finding (see [Limitations](#limitations-and-future-work)).
 
 ## Architecture
+
+**Input representation: from fMRI to a time-augmented graph sequence**
+
+<p align="center">
+  <img src="DOCS/readme-assets/graph_construction_pipeline.png" alt="Pipeline: rs-fMRI, parcellation, ROI time series, functional connectivity, node features and sparse topology, attributed graph per visit, longitudinal graph sequence" width="620">
+</p>
+
+**Model and tooling data flow**
 
 ```mermaid
 flowchart LR
@@ -82,7 +90,11 @@ Tested with: Python 3.10.12, torch 2.10.0, torch_geometric 2.7.0, numpy 1.26.4, 
 
 ## Limitations and future work
 
-- **Cross-cohort transfer is weak.** Cohort identity is highly decodable from the embeddings, so the in-domain gains do not transfer cleanly to ADNI/OASIS-3. OASIS-3 is treated as a transfer test, not a validation of an identically defined target.
+<p align="center">
+  <img src="DOCS/readme-assets/cross_cohort_transfer.png" alt="Cross-cohort AUC: 0.793 in-domain on DELCODE, 0.497 on ADNI, 0.489 on OASIS-3; sensitivity collapse under simulated scanner drift" width="850">
+</p>
+
+- **Cross-cohort transfer fails.** In-domain AUC of 0.793 on DELCODE drops to chance on ADNI (0.497) and OASIS-3 (0.489). Under simulated scanner drift, converter sensitivity collapses to ~0 while specificity goes to 1, i.e. the model predicts "stable" for everyone. Cohort identity is also highly decodable from the embeddings. OASIS-3 is treated as a transfer test, not a validation of an identically defined target.
 - **Small test set and few seeds.** Confidence intervals are wide; verdicts are screening-level.
 - **DELCODE follow-up is more regular** than the irregular-sampling literature assumes, so the benefit of time conditioning is not isolated on a truly irregular cohort.
 - **Not a normative-reference model.** The project evaluates supervised conversion prediction; it does not claim individualised abnormality detection.
